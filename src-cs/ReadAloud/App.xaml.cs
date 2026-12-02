@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using ReadAloud.Models;
 using ReadAloud.Services;
 using ReadAloud.ViewModels;
 using ReadAloud.Views;
@@ -21,7 +22,6 @@ public partial class App : System.Windows.Application
     private HomeViewModel? _home;
     private SelectionReadFlow? _selectionReadFlow;
     private PlaybackService? _playback;
-    private MiniPlayerWindow? _miniWindow;
     private MiniPlayerService? _miniPlayer;
     private MiniPlayerViewModel? _miniViewModel;
     private ReadingBarWindow? _readingBarWindow;
@@ -70,13 +70,13 @@ public partial class App : System.Windows.Application
         var edge = new EdgeSpeechEngine(() => _config!.Load(), new EdgeSynthesizer(), new NAudioPlayer(), piper, catalog);
         ISpeechEngine speech = new SelectableSpeechEngine(sapi, piper, edge, () => _config!.Load());
         _playback = new PlaybackService(speech, () => _config!.Load(), _config.Save, _history);
-        _miniWindow = new MiniPlayerWindow();
-        _miniPlayer = new MiniPlayerService(_miniWindow, () => _config!.Load(), _config.Save);
+        // The mini player window is no longer shown; the view model still
+        // powers the Playback card in the main window.
+        _miniPlayer = new MiniPlayerService(new NoOpMiniPlayerView(), () => _config!.Load(), _config.Save);
         _miniViewModel = new MiniPlayerViewModel(
             _playback,
             _miniPlayer,
             action => Dispatcher.Invoke(action));
-        _miniWindow.DataContext = _miniViewModel;
         _miniPlayer.ExpandRequested += ShowMainWindow;
         _playback.StateChanged += state => Dispatcher.Invoke(() => _miniPlayer?.UpdateState(state));
 
@@ -271,6 +271,35 @@ public partial class App : System.Windows.Application
         if (!config.ReadingBarEnabled)
         {
             _readingBar?.Hide();
+        }
+    }
+
+    private sealed class NoOpMiniPlayerView : IMiniPlayerView
+    {
+        public event Action? ExpandRequested
+        {
+            add { }
+            remove { }
+        }
+
+        public event Action? CloseRequested
+        {
+            add { }
+            remove { }
+        }
+
+        public bool Topmost { get; set; }
+
+        public void Show()
+        {
+        }
+
+        public void Hide()
+        {
+        }
+
+        public void Update(PlaybackState state)
+        {
         }
     }
 

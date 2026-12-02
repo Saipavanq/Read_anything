@@ -137,11 +137,8 @@
                     </StackPanel>
                 </GroupBox>
 
-                <GroupBox Header="Playback, mini player and reading bar" Margin="0,0,0,14" Foreground="{DynamicResource TextBrush}">
+                <GroupBox Header="Playback and reading bar" Margin="0,0,0,14" Foreground="{DynamicResource TextBrush}">
                     <StackPanel Margin="8">
-                        <CheckBox Content="Enable floating mini player" IsChecked="{Binding MiniPlayerEnabled}" />
-                        <CheckBox Content="Keep mini player always on top" Margin="0,6,0,0" IsChecked="{Binding MiniPlayerAlwaysOnTop}" />
-                        <CheckBox Content="Auto-hide mini player after playback" Margin="0,6,0,0" IsChecked="{Binding MiniPlayerAutoHide}" />
                         <CheckBox Content="Show reading bar at the top of the screen while reading"
                                   Margin="0,12,0,0"
                                   IsChecked="{Binding ReadingBarEnabled}"
