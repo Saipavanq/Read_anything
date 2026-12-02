@@ -34,9 +34,6 @@ public sealed class SettingsViewModel : ObservableObject
     private int _maxChars = 4000;
     private bool _showActivity = true;
     private double _playbackSpeed = 1.0;
-    private bool _miniPlayerEnabled = true;
-    private bool _miniPlayerAlwaysOnTop;
-    private bool _miniPlayerAutoHide = true;
     private bool _readingBarEnabled = true;
     private bool _historyEnabled;
     private int _historyRetentionDays = 30;
@@ -81,9 +78,6 @@ public sealed class SettingsViewModel : ObservableObject
         _maxChars = current.MaxChars;
         _showActivity = current.ShowActivity;
         _playbackSpeed = current.PlaybackSpeed;
-        _miniPlayerEnabled = current.MiniPlayerEnabled;
-        _miniPlayerAlwaysOnTop = current.MiniPlayerAlwaysOnTop;
-        _miniPlayerAutoHide = current.MiniPlayerAutoHide;
         _readingBarEnabled = current.ReadingBarEnabled;
         _historyEnabled = current.HistoryEnabled;
         _historyRetentionDays = current.HistoryRetentionDays;
@@ -262,24 +256,6 @@ public sealed class SettingsViewModel : ObservableObject
         set => SetProperty(ref _playbackSpeed, value);
     }
 
-    public bool MiniPlayerEnabled
-    {
-        get => _miniPlayerEnabled;
-        set => SetProperty(ref _miniPlayerEnabled, value);
-    }
-
-    public bool MiniPlayerAlwaysOnTop
-    {
-        get => _miniPlayerAlwaysOnTop;
-        set => SetProperty(ref _miniPlayerAlwaysOnTop, value);
-    }
-
-    public bool MiniPlayerAutoHide
-    {
-        get => _miniPlayerAutoHide;
-        set => SetProperty(ref _miniPlayerAutoHide, value);
-    }
-
     public bool ReadingBarEnabled
     {
         get => _readingBarEnabled;
@@ -438,9 +414,6 @@ public sealed class SettingsViewModel : ObservableObject
         config.MaxChars = MaxChars;
         config.ShowActivity = ShowActivity;
         config.PlaybackSpeed = PlaybackSpeed;
-        config.MiniPlayerEnabled = MiniPlayerEnabled;
-        config.MiniPlayerAlwaysOnTop = MiniPlayerAlwaysOnTop;
-        config.MiniPlayerAutoHide = MiniPlayerAutoHide;
         config.ReadingBarEnabled = ReadingBarEnabled;
         config.HistoryEnabled = HistoryEnabled;
         config.HistoryRetentionDays = HistoryRetentionDays;
