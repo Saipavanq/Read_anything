@@ -60,16 +60,22 @@ public sealed class ReadingBarViewModel : ObservableObject
 
     public ICommand StopCommand { get; }
 
+    /// <summary>Update the displayed values without touching the show/hide service.</summary>
+    public void UpdateDisplay(PlaybackState state)
+    {
+        State = state;
+        RaisePropertyChanged(nameof(StatusText));
+        RaisePropertyChanged(nameof(DisplayText));
+        RaisePropertyChanged(nameof(ProgressPercent));
+        RaisePropertyChanged(nameof(ProgressText));
+    }
+
     public void UpdateState(PlaybackState state)
     {
         void Apply()
         {
-            State = state;
+            UpdateDisplay(state);
             _bar.UpdateState(state);
-            RaisePropertyChanged(nameof(StatusText));
-            RaisePropertyChanged(nameof(DisplayText));
-            RaisePropertyChanged(nameof(ProgressPercent));
-            RaisePropertyChanged(nameof(ProgressText));
         }
 
         if (_dispatcher is null)

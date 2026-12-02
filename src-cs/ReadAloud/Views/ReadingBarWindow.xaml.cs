@@ -80,7 +80,9 @@ public partial class ReadingBarWindow : Window, IReadingBarView
     {
         if (DataContext is ReadingBarViewModel viewModel)
         {
-            viewModel.UpdateState(state);
+            // Display-only update: calling UpdateState here would recurse back
+            // into the show/hide service.
+            viewModel.UpdateDisplay(state);
         }
     }
 

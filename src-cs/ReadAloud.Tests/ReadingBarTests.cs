@@ -142,6 +142,20 @@ public sealed class ReadingBarTests
     }
 
     [Fact]
+    public void UpdateDisplay_DoesNotTriggerShowHideService()
+    {
+        var h = new Harness();
+
+        // The window uses this for display-only updates; it must not recurse
+        // back into the service and start an update/show/update loop.
+        h.ViewModel.UpdateDisplay(State(PlaybackStatus.Playing));
+
+        Assert.Equal("READING ALOUD", h.ViewModel.StatusText);
+        Assert.False(h.Service.IsVisible);
+        Assert.Equal(0, h.View.ShowCalls);
+    }
+
+    [Fact]
     public void ViewModel_AppliesOnDispatcher()
     {
         var h = new Harness();
