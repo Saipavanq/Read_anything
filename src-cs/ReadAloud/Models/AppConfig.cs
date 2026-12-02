@@ -21,6 +21,7 @@ public sealed class AppConfig
     public bool MiniPlayerEnabled { get; set; } = true;
     public bool MiniPlayerAlwaysOnTop { get; set; }
     public bool MiniPlayerAutoHide { get; set; } = true;
+    public bool ReadingBarEnabled { get; set; } = true;
     public bool HistoryEnabled { get; set; }
     public int HistoryRetentionDays { get; set; } = 30;
     public bool StartWithWindows { get; set; }
