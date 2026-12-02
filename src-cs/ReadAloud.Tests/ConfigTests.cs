@@ -296,6 +296,25 @@ public sealed class ConfigTests : IDisposable
     }
 
     [Fact]
+    public void ReadingBar_DefaultsTrue_AndRoundTripsFalse()
+    {
+        Assert.True(new AppConfig().ReadingBarEnabled);
+        Assert.True(Service().Load().ReadingBarEnabled);
+
+        Write(AppDataPath, """{"reading_bar_enabled": false}""");
+        Assert.False(Service().Load().ReadingBarEnabled);
+
+        var service = Service();
+        var config = service.Load();
+        config.ReadingBarEnabled = false;
+        service.Save(config);
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(AppDataPath));
+        Assert.False(doc.RootElement.GetProperty("reading_bar_enabled").GetBoolean());
+        Assert.False(new ConfigService(AppDataPath, LegacyPath).Load().ReadingBarEnabled);
+    }
+
+    [Fact]
     public void RunInBackground_DefaultsTrue_AndRoundTripsFalse()
     {
         Assert.True(new AppConfig().RunInBackground);

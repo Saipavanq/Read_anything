@@ -24,6 +24,9 @@ public partial class App : System.Windows.Application
     private MiniPlayerWindow? _miniWindow;
     private MiniPlayerService? _miniPlayer;
     private MiniPlayerViewModel? _miniViewModel;
+    private ReadingBarWindow? _readingBarWindow;
+    private ReadingBarService? _readingBar;
+    private ReadingBarViewModel? _readingBarViewModel;
     private MainViewModel? _main;
     private MainWindow? _window;
     private HotkeyService? _hotkeys;
@@ -76,6 +79,14 @@ public partial class App : System.Windows.Application
         _miniWindow.DataContext = _miniViewModel;
         _miniPlayer.ExpandRequested += ShowMainWindow;
         _playback.StateChanged += state => Dispatcher.Invoke(() => _miniPlayer?.UpdateState(state));
+
+        _readingBarWindow = new ReadingBarWindow();
+        _readingBar = new ReadingBarService(_readingBarWindow, () => _config!.Load());
+        _readingBarViewModel = new ReadingBarViewModel(
+            _playback,
+            _readingBar,
+            action => Dispatcher.Invoke(action));
+        _readingBarWindow.DataContext = _readingBarViewModel;
 
         var coordinator = new ReadCoordinator(selection, _playback, _log, () => _config!.Load());
 
@@ -248,15 +259,18 @@ public partial class App : System.Windows.Application
         _history?.ApplyRetention(config.HistoryRetentionDays);
         _autoRead?.ApplyConfig();
 
-        if (_miniPlayer is null)
+        if (_miniPlayer is not null)
         {
-            return;
+            _miniPlayer.SetAlwaysOnTop(config.MiniPlayerAlwaysOnTop);
+            if (!config.MiniPlayerEnabled)
+            {
+                _miniPlayer.Hide();
+            }
         }
 
-        _miniPlayer.SetAlwaysOnTop(config.MiniPlayerAlwaysOnTop);
-        if (!config.MiniPlayerEnabled)
+        if (!config.ReadingBarEnabled)
         {
-            _miniPlayer.Hide();
+            _readingBar?.Hide();
         }
     }
 

@@ -22,6 +22,10 @@ Other hotkeys:
 
 A new read interrupts the current one.
 
+## Reading bar
+
+While text is being read aloud, a small floating bar slides in at the top centre of the screen. It shows the sentence currently being spoken, overall progress, and **Stop** / **Dismiss** buttons. It disappears automatically when the read finishes or is stopped. Turn it off in **Settings → Playback, mini player and reading bar**.
+
 ## Voice commands
 
 Press the voice hotkey, then say one of:

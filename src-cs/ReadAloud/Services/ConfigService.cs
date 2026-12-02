@@ -13,7 +13,7 @@ public sealed class ConfigService
         "schemaVersion", "theme", "color_mode", "hotkey_read", "hotkey_voice", "hotkey_stop",
         "capture_method", "offline_voice", "sapi_rate", "volume", "max_chars",
         "show_activity", "playback_speed", "auto_read_selection", "mini_player_enabled",
-        "mini_player_always_on_top", "mini_player_auto_hide", "history_enabled",
+        "mini_player_always_on_top", "mini_player_auto_hide", "reading_bar_enabled", "history_enabled",
         "history_retention_days", "start_with_windows", "run_in_background", "minimize_to_tray", "clipboard_restore",
         "tts_engine", "edge_voice_priority", "edge_voice", "piper_python", "piper_model_dir",
         "piper_model", "piper_speaker", "piper_length_scale"
@@ -91,6 +91,7 @@ public sealed class ConfigService
         writer.WriteBoolean("mini_player_enabled", config.MiniPlayerEnabled);
         writer.WriteBoolean("mini_player_always_on_top", config.MiniPlayerAlwaysOnTop);
         writer.WriteBoolean("mini_player_auto_hide", config.MiniPlayerAutoHide);
+        writer.WriteBoolean("reading_bar_enabled", config.ReadingBarEnabled);
         writer.WriteBoolean("history_enabled", config.HistoryEnabled);
         writer.WriteNumber("history_retention_days", config.HistoryRetentionDays);
         writer.WriteBoolean("start_with_windows", config.StartWithWindows);
@@ -163,6 +164,7 @@ public sealed class ConfigService
         config.MiniPlayerEnabled = GetBool(root, "mini_player_enabled", config.MiniPlayerEnabled);
         config.MiniPlayerAlwaysOnTop = GetBool(root, "mini_player_always_on_top", config.MiniPlayerAlwaysOnTop);
         config.MiniPlayerAutoHide = GetBool(root, "mini_player_auto_hide", config.MiniPlayerAutoHide);
+        config.ReadingBarEnabled = GetBool(root, "reading_bar_enabled", config.ReadingBarEnabled);
         config.HistoryEnabled = GetBool(root, "history_enabled", config.HistoryEnabled);
         config.HistoryRetentionDays = GetInt(root, "history_retention_days", config.HistoryRetentionDays);
         config.StartWithWindows = GetBool(root, "start_with_windows", config.StartWithWindows);

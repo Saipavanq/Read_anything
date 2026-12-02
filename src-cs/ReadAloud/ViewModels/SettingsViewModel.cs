@@ -37,6 +37,7 @@ public sealed class SettingsViewModel : ObservableObject
     private bool _miniPlayerEnabled = true;
     private bool _miniPlayerAlwaysOnTop;
     private bool _miniPlayerAutoHide = true;
+    private bool _readingBarEnabled = true;
     private bool _historyEnabled;
     private int _historyRetentionDays = 30;
     private bool _autoReadSelection;
@@ -83,6 +84,7 @@ public sealed class SettingsViewModel : ObservableObject
         _miniPlayerEnabled = current.MiniPlayerEnabled;
         _miniPlayerAlwaysOnTop = current.MiniPlayerAlwaysOnTop;
         _miniPlayerAutoHide = current.MiniPlayerAutoHide;
+        _readingBarEnabled = current.ReadingBarEnabled;
         _historyEnabled = current.HistoryEnabled;
         _historyRetentionDays = current.HistoryRetentionDays;
         _autoReadSelection = current.AutoReadSelection;
@@ -278,6 +280,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => SetProperty(ref _miniPlayerAutoHide, value);
     }
 
+    public bool ReadingBarEnabled
+    {
+        get => _readingBarEnabled;
+        set => SetProperty(ref _readingBarEnabled, value);
+    }
+
     public bool HistoryEnabled
     {
         get => _historyEnabled;
@@ -433,6 +441,7 @@ public sealed class SettingsViewModel : ObservableObject
         config.MiniPlayerEnabled = MiniPlayerEnabled;
         config.MiniPlayerAlwaysOnTop = MiniPlayerAlwaysOnTop;
         config.MiniPlayerAutoHide = MiniPlayerAutoHide;
+        config.ReadingBarEnabled = ReadingBarEnabled;
         config.HistoryEnabled = HistoryEnabled;
         config.HistoryRetentionDays = HistoryRetentionDays;
         config.AutoReadSelection = AutoReadSelection;
