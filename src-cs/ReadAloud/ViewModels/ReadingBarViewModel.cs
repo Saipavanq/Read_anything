@@ -11,7 +11,6 @@ namespace ReadAloud.ViewModels;
 /// </summary>
 public sealed class ReadingBarViewModel : ObservableObject
 {
-    private readonly PlaybackService _playback;
     private readonly ReadingBarService _bar;
     private readonly Action<Action>? _dispatcher;
     private PlaybackState _state;
@@ -21,7 +20,11 @@ public sealed class ReadingBarViewModel : ObservableObject
         ReadingBarService bar,
         Action<Action>? dispatcher = null)
     {
-        _playback = playback ?? throw new ArgumentNullException(nameof(playback));
+        if (playback is null)
+        {
+            throw new ArgumentNullException(nameof(playback));
+        }
+
         _bar = bar ?? throw new ArgumentNullException(nameof(bar));
         _dispatcher = dispatcher;
 
@@ -29,7 +32,6 @@ public sealed class ReadingBarViewModel : ObservableObject
         playback.StateChanged += UpdateState;
 
         DismissCommand = new RelayCommand(_ => _bar.Dismiss());
-        StopCommand = new RelayCommand(_ => _playback.Stop());
     }
 
     public PlaybackState State
@@ -57,8 +59,6 @@ public sealed class ReadingBarViewModel : ObservableObject
     public string ProgressText => $"{ProgressPercent}%";
 
     public ICommand DismissCommand { get; }
-
-    public ICommand StopCommand { get; }
 
     /// <summary>Update the displayed values without touching the show/hide service.</summary>
     public void UpdateDisplay(PlaybackState state)

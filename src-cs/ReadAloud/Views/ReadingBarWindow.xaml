@@ -109,11 +109,6 @@
                                    Margin="0,0,6,0"
                                    VerticalAlignment="Center" />
                         <Button Style="{StaticResource BarButton}"
-                                Content="&#xE71A;"
-                                ToolTip="Stop reading"
-                                AutomationProperties.Name="Stop reading"
-                                Command="{Binding StopCommand}" />
-                        <Button Style="{StaticResource BarButton}"
                                 Content="&#xE711;"
                                 ToolTip="Dismiss notification"
                                 AutomationProperties.Name="Dismiss notification"
