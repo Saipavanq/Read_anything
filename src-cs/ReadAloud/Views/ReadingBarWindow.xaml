@@ -13,36 +13,6 @@
         Topmost="True"
         Focusable="False"
         SnapsToDevicePixels="True">
-    <Window.Resources>
-        <Style x:Key="BarButton" TargetType="Button">
-            <Setter Property="Width" Value="28" />
-            <Setter Property="Height" Value="28" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="#D9E2E6" />
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="14"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#33FFFFFF" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Resources>
-
     <Grid x:Name="Root"
           Opacity="0"
           RenderTransformOrigin="0.5,0.5">
@@ -108,11 +78,6 @@
                                    Foreground="#C7D2D7"
                                    Margin="0,0,6,0"
                                    VerticalAlignment="Center" />
-                        <Button Style="{StaticResource BarButton}"
-                                Content="&#xE711;"
-                                ToolTip="Dismiss notification"
-                                AutomationProperties.Name="Dismiss notification"
-                                Command="{Binding DismissCommand}" />
                     </StackPanel>
 
                     <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"

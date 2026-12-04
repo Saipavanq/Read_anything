@@ -80,18 +80,15 @@ public sealed class ReadingBarTests
     }
 
     [Fact]
-    public void Dismiss_StaysHiddenUntilNextRead()
+    public void Hide_ThenPlayingShowsAgain()
     {
         var h = new Harness();
         h.Service.UpdateState(State(PlaybackStatus.Playing));
 
-        h.Service.Dismiss();
-        h.Service.UpdateState(State(PlaybackStatus.Playing));
+        h.Service.Hide();
         Assert.Equal(1, h.View.HideCalls);
         Assert.False(h.Service.IsVisible);
 
-        // A fresh read starts a new session and shows the bar again.
-        h.Service.UpdateState(State(PlaybackStatus.Stopped));
         h.Service.UpdateState(State(PlaybackStatus.Playing));
         Assert.Equal(2, h.View.ShowCalls);
         Assert.True(h.Service.IsVisible);
@@ -124,19 +121,6 @@ public sealed class ReadingBarTests
         h.Speech.RaiseProgress(20, 1);
         Assert.True(h.ViewModel.ProgressPercent > 0);
         Assert.Equal($"{h.ViewModel.ProgressPercent}%", h.ViewModel.ProgressText);
-    }
-
-    [Fact]
-    public async Task ViewModel_DismissCommandHidesBar()
-    {
-        var h = new Harness();
-        h.Speech.AutoComplete = false;
-        await h.Playback.PlayAsync("First sentence. Second sentence.", new VoiceOptions("Voice", 0, 100));
-
-        h.ViewModel.DismissCommand.Execute(null);
-
-        Assert.False(h.Service.IsVisible);
-        Assert.Equal(1, h.View.HideCalls);
     }
 
     [Fact]

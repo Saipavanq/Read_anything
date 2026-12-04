@@ -1,5 +1,4 @@
 using System;
-using System.Windows.Input;
 using ReadAloud.Models;
 using ReadAloud.Services;
 
@@ -30,8 +29,6 @@ public sealed class ReadingBarViewModel : ObservableObject
 
         _state = playback.State;
         playback.StateChanged += UpdateState;
-
-        DismissCommand = new RelayCommand(_ => _bar.Dismiss());
     }
 
     public PlaybackState State
@@ -58,7 +55,6 @@ public sealed class ReadingBarViewModel : ObservableObject
 
     public string ProgressText => $"{ProgressPercent}%";
 
-    public ICommand DismissCommand { get; }
 
     /// <summary>Update the displayed values without touching the show/hide service.</summary>
     public void UpdateDisplay(PlaybackState state)
