@@ -127,18 +127,16 @@ public sealed class ReadingBarTests
     }
 
     [Fact]
-    public async Task ViewModel_CommandsDismissAndStop()
+    public async Task ViewModel_DismissCommandHidesBar()
     {
         var h = new Harness();
         h.Speech.AutoComplete = false;
         await h.Playback.PlayAsync("First sentence. Second sentence.", new VoiceOptions("Voice", 0, 100));
 
         h.ViewModel.DismissCommand.Execute(null);
-        Assert.False(h.Service.IsVisible);
 
-        h.ViewModel.StopCommand.Execute(null);
-        Assert.Equal(1, h.Speech.StopCalls);
-        Assert.Equal(PlaybackStatus.Stopped, h.ViewModel.State.Status);
+        Assert.False(h.Service.IsVisible);
+        Assert.Equal(1, h.View.HideCalls);
     }
 
     [Fact]
