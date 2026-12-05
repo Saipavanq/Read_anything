@@ -120,7 +120,6 @@ public sealed class ReadingBarTests
 
         h.Speech.RaiseProgress(20, 1);
         Assert.True(h.ViewModel.ProgressPercent > 0);
-        Assert.Equal($"{h.ViewModel.ProgressPercent}%", h.ViewModel.ProgressText);
     }
 
     [Fact]

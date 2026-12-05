@@ -53,8 +53,6 @@ public sealed class ReadingBarViewModel : ObservableObject
 
     public int ProgressPercent => (int)Math.Round(_state.Progress * 100);
 
-    public string ProgressText => $"{ProgressPercent}%";
-
 
     /// <summary>Update the displayed values without touching the show/hide service.</summary>
     public void UpdateDisplay(PlaybackState state)
@@ -63,7 +61,6 @@ public sealed class ReadingBarViewModel : ObservableObject
         RaisePropertyChanged(nameof(StatusText));
         RaisePropertyChanged(nameof(DisplayText));
         RaisePropertyChanged(nameof(ProgressPercent));
-        RaisePropertyChanged(nameof(ProgressText));
     }
 
     public void UpdateState(PlaybackState state)
