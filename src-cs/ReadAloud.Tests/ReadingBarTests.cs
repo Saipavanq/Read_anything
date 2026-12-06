@@ -15,6 +15,44 @@ public sealed class ReadingBarTests
     }
 
     [Fact]
+    public void ShowProcessing_ShowsBarBeforePlayback()
+    {
+        var h = new Harness();
+
+        h.Service.ShowProcessing();
+
+        Assert.True(h.Service.IsVisible);
+        Assert.Equal(1, h.View.ShowCalls);
+    }
+
+    [Fact]
+    public void ShowProcessing_DoesNothingWhenDisabled()
+    {
+        var h = new Harness();
+        h.Config.ReadingBarEnabled = false;
+
+        h.Service.ShowProcessing();
+
+        Assert.False(h.Service.IsVisible);
+        Assert.Equal(0, h.View.ShowCalls);
+    }
+
+    [Fact]
+    public void ProcessingStatus_ShowsPlaceholderThenClearsOnPlayback()
+    {
+        var h = new Harness();
+
+        h.ViewModel.BeginProcessing();
+        Assert.True(h.ViewModel.IsProcessing);
+        Assert.Equal("PROCESSING…", h.ViewModel.StatusText);
+        Assert.Equal("Getting your text ready…", h.ViewModel.DisplayText);
+
+        h.ViewModel.UpdateDisplay(State(PlaybackStatus.Playing));
+        Assert.False(h.ViewModel.IsProcessing);
+        Assert.Equal("READING ALOUD", h.ViewModel.StatusText);
+    }
+
+    [Fact]
     public void Playing_ShowsBarAndForwardsState()
     {
         var h = new Harness();

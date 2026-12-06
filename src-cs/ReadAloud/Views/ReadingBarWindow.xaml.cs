@@ -16,6 +16,7 @@ public partial class ReadingBarWindow : Window, IReadingBarView
     private const double HiddenOffset = -24;
 
     private Storyboard? _active;
+    private Storyboard? _glow;
     private int _animationToken;
 
     public ReadingBarWindow()
@@ -33,6 +34,8 @@ public partial class ReadingBarWindow : Window, IReadingBarView
             SlideTransform.Y = HiddenOffset;
             base.Show();
         }
+
+        StartGlow();
 
         var token = ++_animationToken;
         _active?.Stop(this);
@@ -67,6 +70,7 @@ public partial class ReadingBarWindow : Window, IReadingBarView
                 return;
             }
 
+            StopGlow();
             base.Hide();
             Root.Opacity = 0;
             SlideTransform.Y = HiddenOffset;
@@ -84,6 +88,40 @@ public partial class ReadingBarWindow : Window, IReadingBarView
             // into the show/hide service.
             viewModel.UpdateDisplay(state);
         }
+    }
+
+    private void StartGlow()
+    {
+        if (_glow is not null)
+        {
+            return;
+        }
+
+        var pulse = new DoubleAnimation(0.35, 0.95, TimeSpan.FromMilliseconds(900))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        Storyboard.SetTarget(pulse, Glow);
+        Storyboard.SetTargetProperty(pulse, new PropertyPath(nameof(System.Windows.Media.Effects.DropShadowEffect.Opacity)));
+
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(pulse);
+        storyboard.Begin(this, true);
+        _glow = storyboard;
+    }
+
+    private void StopGlow()
+    {
+        if (_glow is null)
+        {
+            return;
+        }
+
+        _glow.Stop(this);
+        _glow = null;
+        Glow.Opacity = 0.55;
     }
 
     private Storyboard CreateAnimation(bool showing)

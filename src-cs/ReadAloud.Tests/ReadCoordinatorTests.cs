@@ -67,6 +67,28 @@ public sealed class ReadCoordinatorTests
     }
 
     [Fact]
+    public async Task ProcessingCallbacks_FireOnRequestAndFailedRead()
+    {
+        var h = new Harness();
+        h.Keyboard.OnCtrlC = () => { };
+        var requested = 0;
+        var failed = 0;
+        var coordinator = new ReadCoordinator(
+            h.Selection,
+            h.Playback,
+            h.Log,
+            () => h.Config,
+            onReadRequested: () => requested++,
+            onReadFailed: () => failed++);
+
+        var started = await coordinator.RequestReadAsync();
+
+        Assert.False(started);
+        Assert.Equal(1, requested);
+        Assert.Equal(1, failed);
+    }
+
+    [Fact]
     public async Task Stop_ClearsPendingAndStopsSpeech()
     {
         var h = new Harness();

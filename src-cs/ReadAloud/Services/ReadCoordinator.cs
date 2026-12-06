@@ -12,6 +12,8 @@ public sealed class ReadCoordinator
     private readonly PlaybackService _playback;
     private readonly ActivityLog _log;
     private readonly Func<AppConfig> _configProvider;
+    private readonly Action? _onReadRequested;
+    private readonly Action? _onReadFailed;
     private readonly HashSet<long> _active = new();
     private long _generation;
 
@@ -19,12 +21,16 @@ public sealed class ReadCoordinator
         SelectionService selection,
         PlaybackService playback,
         ActivityLog log,
-        Func<AppConfig> configProvider)
+        Func<AppConfig> configProvider,
+        Action? onReadRequested = null,
+        Action? onReadFailed = null)
     {
         _selection = selection;
         _playback = playback;
         _log = log;
         _configProvider = configProvider;
+        _onReadRequested = onReadRequested;
+        _onReadFailed = onReadFailed;
     }
 
     public int PendingCount
@@ -51,6 +57,9 @@ public sealed class ReadCoordinator
             generation = ++_generation;
             _active.Add(generation);
         }
+
+        var started = false;
+        _onReadRequested?.Invoke();
 
         try
         {
@@ -94,10 +103,18 @@ public sealed class ReadCoordinator
                 VoiceOptions.FromConfig(config),
                 readSource,
                 captureMethod ?? config.CaptureMethod);
+            started = true;
             return true;
         }
         finally
         {
+            // A failed or superseded request must not leave the notification
+            // glowing for a read that never started.
+            if (!started && IsCurrent(generation))
+            {
+                _onReadFailed?.Invoke();
+            }
+
             lock (_gate)
             {
                 _active.Remove(generation);

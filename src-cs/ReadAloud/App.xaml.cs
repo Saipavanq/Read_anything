@@ -88,7 +88,21 @@ public partial class App : System.Windows.Application
             action => Dispatcher.Invoke(action));
         _readingBarWindow.DataContext = _readingBarViewModel;
 
-        var coordinator = new ReadCoordinator(selection, _playback, _log, () => _config!.Load());
+        var coordinator = new ReadCoordinator(
+            selection,
+            _playback,
+            _log,
+            () => _config!.Load(),
+            onReadRequested: () => Dispatcher.Invoke(() =>
+            {
+                _readingBarViewModel?.BeginProcessing();
+                _readingBar?.ShowProcessing();
+            }),
+            onReadFailed: () => Dispatcher.Invoke(() =>
+            {
+                _readingBarViewModel?.EndProcessing();
+                _readingBar?.Hide();
+            }));
 
         _registrar = new Win32HotkeyRegistrar();
         _hotkeys = new HotkeyService(_registrar);

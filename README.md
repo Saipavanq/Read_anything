@@ -24,7 +24,7 @@ A new read interrupts the current one.
 
 ## Reading bar
 
-While text is being read aloud, a small floating bar slides in at the top centre of the screen. It shows the sentence currently being spoken, and overall progress. It disappears automatically when the read finishes or is stopped. Turn it off in **Settings → Playback and reading bar**.
+As soon as a read is requested, a small floating bar slides in at the top centre of the screen with a pulsing glow — first showing `PROCESSING…` while the text is prepared, then the sentence currently being spoken and overall progress. It disappears automatically when the read finishes or is stopped. Turn it off in **Settings → Playback and reading bar**.
 
 ## Voice commands
 

@@ -23,6 +23,24 @@ public sealed class ReadingBarService
 
     public bool IsVisible => _visible;
 
+    /// <summary>
+    /// Show the bar as soon as a read is requested, before capture and speech
+    /// synthesis have finished.
+    /// </summary>
+    public void ShowProcessing()
+    {
+        if (!_configProvider().ReadingBarEnabled)
+        {
+            return;
+        }
+
+        if (!_visible)
+        {
+            _view.Show();
+            _visible = true;
+        }
+    }
+
     public void UpdateState(PlaybackState state)
     {
         if (!_configProvider().ReadingBarEnabled)
