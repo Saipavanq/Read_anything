@@ -1,6 +1,8 @@
 using System;
-using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
+using ReadAloud.Models;
+using ReadAloud.Services;
 using ReadAloud.ViewModels;
 
 namespace ReadAloud.Views;
@@ -40,7 +42,7 @@ public partial class MainWindow : Window
         base.OnStateChanged(e);
     }
 
-    protected override void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         if (!ShouldExitOnClose(_runInBackground()))
         {
@@ -52,7 +54,22 @@ public partial class MainWindow : Window
         base.OnClosing(e);
     }
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e) => _openSettings();
+    private void ReadButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Request a read via the home view model's coordinator.
+        if (DataContext is MainViewModel mvvm && mvvm.Home is HomeViewModel home)
+        {
+            _ = home.RequestReadSelectionAsync();
+        }
+    }
 
-    private void HideButton_Click(object sender, RoutedEventArgs e) => Hide();
+    private void StopButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel mvvm && mvvm.Home is HomeViewModel home)
+        {
+            home.Stop();
+        }
+    }
+
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => _openSettings();
 }
