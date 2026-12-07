@@ -39,10 +39,10 @@ log = logging.getLogger("read_aloud")
 
 PRIMARY_BG = "#1e1e1e"
 ACCENT = "#5a9bd5"
-TEXT = #f0f0f0
-MUTED = #aaaaaa
-SUBTLE = #333333
-WHITE = #ffffff
+TEXT = "#f0f0f0"
+MUTED = "#aaaaaa"
+SUBTLE = "#333333"
+WHITE = "#ffffff"
 
 
 # ------------------------------------------------------------------
@@ -281,3 +281,17 @@ class HomeView(QWidget):
         self.capture_clipboard.setEnabled(en)
         self.btn_read.setEnabled(en)
         self.btn_stop.setEnabled(not en)
+
+    # ---- Settings dialog wiring ----
+
+    def _on_settings_accepted(self) -> None:
+        """Called when the user clicks Save in the settings dialog."""
+        log.info("Settings saved")
+        # In a full implementation, we'd persist the config here.
+        # For the MVP, just accept and close.
+        self._settings_dialog = None
+
+    def _on_settings_rejected(self) -> None:
+        """Called when the user clicks Close/Cancel in the settings dialog."""
+        log.info("Settings closed without saving")
+        self._settings_dialog = None

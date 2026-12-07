@@ -6,6 +6,7 @@ two tabs (Read / Activity).
 
 Set ``QT_QPA_PLATFORM=offscreen`` to run without a display (CI/tests).
 """
+
 from __future__ import annotations
 
 import logging
@@ -22,6 +23,7 @@ from src_pyside.services.voice import VoiceCommandListener
 from src_pyside.services.tray import TrayService
 from src_pyside.ui.main_window import MainWindow, HomeView
 from src_pyside.ui.activity import ActivityWidget
+from src_pyside.ui.settings import SettingsDialog
 
 log = logging.getLogger("read_aloud")
 
@@ -104,6 +106,16 @@ def main(argv: list[str] | None = None) -> int:
 
         lay.addWidget(tab_widget)
         mw.setCentralWidget(container)
+
+        # Wire the settings action into the main window
+        # The main window has a SettingsButton (gear) that opens this dialog.
+        settings_dlg = SettingsDialog()
+        # Connect the gear button's click to open settings
+        # We'll find it by finding the ReadAloud main window and its children
+        # For now, connect via a direct reference stored on the mw:
+        mw._settings_dialog = settings_dlg
+        settings_dlg.accepted.connect(mw._on_settings_accepted)
+        settings_dlg.rejected.connect(mw._on_settings_rejected)
 
         # Show the window (offscreen – will be captured by tests)
         mw.show()
