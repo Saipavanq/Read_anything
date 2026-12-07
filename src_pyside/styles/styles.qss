@@ -1,0 +1,97 @@
+/* ==================================================================
+   PySide6 MVP — global stylesheet
+   ================================================================== */
+
+/* Main window palette */
+QMainWindow#mainWindow {
+    background: #1e1e1e;
+    color: #f0f0f0;
+}
+
+/* Tab bar – compact, no icon */
+QTabBar::tab {
+    background: #2d2d2d;
+    color: #aaaaaa;
+    padding: 6 12px;
+    margin: 2px;
+    border-radius: 6px 6px 0 0;
+}
+QTabBar::tab:selected {
+    background: #1e1e1e;
+    color: #f0f0f0;
+}
+
+/* Tab widget – no focus outline */
+QTabWidget::focus {
+    outline: none;
+}
+
+/* Group boxes */
+QGroupBox {
+    border: 1px solid #333333;
+    border-radius: 6px;
+    margin-top: 12px;
+    padding-top: 8px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    padding: 0 3px 0 3px;
+    color: #aaaaaa;
+}
+
+/* Buttons */
+QPushButton {
+    min-width: 80px;
+    min-height: 30px;
+    background: #5a9bd5;
+    color: white;
+    border-radius: 6px;
+}
+QPushButton:hover { background: #4a8acd; }
+QPushButton:pressed { background: #3a7ab5; }
+
+/* Sliders */
+QSlider::groove:horizontal {
+    height: 8px;
+    background: #333333;
+    border-radius: 4px;
+}
+QSlider::handle:horizontal {
+    background: #5a9bd5;
+    width: 18px;
+    margin: -2px 0;
+    border-radius: 4px;
+}
+
+/* Combo boxes */
+QComboBox {
+    min-height: 28px;
+    border: 1px solid #5a9bd5;
+    border-radius: 4px;
+    padding: 2px 4px;
+    background: #1e1e1e;
+    color: #f0f0f0;
+}
+QComboBox QAbstractItemView {
+    background: #1e1e1e;
+    color: #f0f0f0;
+    selection-background-color: #5a9bd5;
+}
+
+/* Labels */
+QLabel {
+    line-height: 1.4;
+}
+QLabel#status { color: #aaaaaa; }
+QLabel#greeting { font-size: 24px; font-weight: 600; }
+
+/* Activity entries */
+.activity-entry {
+    background: #333333;
+    color: #aaaaaa;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    margin: 2px 0;
+}
