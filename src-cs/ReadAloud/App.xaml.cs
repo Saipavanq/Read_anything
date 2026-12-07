@@ -88,6 +88,20 @@ public partial class App : System.Windows.Application
             action => Dispatcher.Invoke(action));
         _readingBarWindow.DataContext = _readingBarViewModel;
 
+        var toastService = new ToastService(
+            new ToastWindow(),
+            (delay, action) =>
+            {
+                var d = new System.Windows.Threading.DispatcherTimer();
+                d.Interval = delay;
+                d.Tick += (_, _) => { d.Stop(); action?.Invoke(); };
+                d.Start();
+                // Auto-dismiss not required for MVP; return no-op
+                return new NoopDisposable();
+            });
+
+        toastService.ShowKey("no_selection"); // pre-load so type resolves
+
         var coordinator = new ReadCoordinator(
             selection,
             _playback,
@@ -102,6 +116,7 @@ public partial class App : System.Windows.Application
             {
                 _readingBarViewModel?.EndProcessing();
                 _readingBar?.Hide();
+                toastService.ShowKey("read_failed");
             }));
 
         _registrar = new Win32HotkeyRegistrar();
