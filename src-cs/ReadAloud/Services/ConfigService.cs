@@ -16,7 +16,7 @@ public sealed class ConfigService
         "mini_player_always_on_top", "mini_player_auto_hide", "reading_bar_enabled", "history_enabled",
         "history_retention_days", "start_with_windows", "run_in_background", "minimize_to_tray", "clipboard_restore",
         "tts_engine", "edge_voice_priority", "edge_voice", "piper_python", "piper_model_dir",
-        "piper_model", "piper_speaker", "piper_length_scale"
+        "piper_model", "piper_speaker", "piper_length_scale", "onboarding_completed"
     };
 
     private readonly string _appDataConfigPath;
@@ -91,6 +91,7 @@ public sealed class ConfigService
         writer.WriteBoolean("mini_player_enabled", config.MiniPlayerEnabled);
         writer.WriteBoolean("mini_player_always_on_top", config.MiniPlayerAlwaysOnTop);
         writer.WriteBoolean("mini_player_auto_hide", config.MiniPlayerAutoHide);
+        writer.WriteBoolean("onboarding_completed", config.OnboardingCompleted);
         writer.WriteBoolean("reading_bar_enabled", config.ReadingBarEnabled);
         writer.WriteBoolean("history_enabled", config.HistoryEnabled);
         writer.WriteNumber("history_retention_days", config.HistoryRetentionDays);
@@ -164,6 +165,7 @@ public sealed class ConfigService
         config.MiniPlayerEnabled = GetBool(root, "mini_player_enabled", config.MiniPlayerEnabled);
         config.MiniPlayerAlwaysOnTop = GetBool(root, "mini_player_always_on_top", config.MiniPlayerAlwaysOnTop);
         config.MiniPlayerAutoHide = GetBool(root, "mini_player_auto_hide", config.MiniPlayerAutoHide);
+        config.OnboardingCompleted = GetBool(root, "onboarding_completed", config.OnboardingCompleted);
         config.ReadingBarEnabled = GetBool(root, "reading_bar_enabled", config.ReadingBarEnabled);
         config.HistoryEnabled = GetBool(root, "history_enabled", config.HistoryEnabled);
         config.HistoryRetentionDays = GetInt(root, "history_retention_days", config.HistoryRetentionDays);
