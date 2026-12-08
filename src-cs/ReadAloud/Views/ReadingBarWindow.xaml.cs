@@ -13,7 +13,7 @@ namespace ReadAloud.Views;
 /// </summary>
 public partial class ReadingBarWindow : Window, IReadingBarView
 {
-    private const double HiddenOffset = -24;
+    private const double HiddenOffset = -20;
 
     private Storyboard? _active;
     private Storyboard? _glow;
@@ -97,7 +97,7 @@ public partial class ReadingBarWindow : Window, IReadingBarView
             return;
         }
 
-        var pulse = new DoubleAnimation(0.35, 0.95, TimeSpan.FromMilliseconds(900))
+        var pulse = new DoubleAnimation(0.25, 0.6, TimeSpan.FromMilliseconds(800))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever,
@@ -121,7 +121,7 @@ public partial class ReadingBarWindow : Window, IReadingBarView
 
         _glow.Stop(this);
         _glow = null;
-        Glow.Opacity = 0.55;
+        Glow.Opacity = 0.3;
     }
 
     private Storyboard CreateAnimation(bool showing)

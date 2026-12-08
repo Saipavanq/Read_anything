@@ -208,6 +208,7 @@ class SettingsDialog(QDialog):
         g_lay = QVBoxLayout(g_appearance)
 
         self.cb_color_mode = _styled_combo()
+        self.cb_color_mode.setAccessibleName("color mode combo")
         self.cb_color_mode.addItems(["Windows default", "Dark", "Light"])
         self.cb_color_mode.setCurrentIndex(
             ["system", "dark", "light"].index(self.config["color_mode"])
@@ -238,12 +239,14 @@ class SettingsDialog(QDialog):
         self.le_hotkey_read = QTextBox()
         self.le_hotkey_read.setReadOnly(True)
         self.le_hotkey_read.setText(self.config["hotkey_read"])
+        self.le_hotkey_read.setAccessibleName("read hotkey field")
         g_hk_lay.addWidget(QLabel("Read hotkey"))
         g_hk_lay.addWidget(self.le_hotkey_read)
 
         self.le_hotkey_stop = QTextBox()
         self.le_hotkey_stop.setReadOnly(True)
         self.le_hotkey_stop.setText(self.config["hotkey_stop"])
+        self.le_hotkey_stop.setAccessibleName("stop hotkey field")
         g_hk_lay.addWidget(QLabel("Stop hotkey"))
         g_hk_lay.addWidget(self.le_hotkey_stop)
 
@@ -254,6 +257,7 @@ class SettingsDialog(QDialog):
         gc_lay = QVBoxLayout(g_capture)
 
         self.cb_capture_method = _styled_combo()
+        self.cb_capture_method.setAccessibleName("capture mode combo")
         self.cb_capture_method.addItems(["ClipboardFirst", "ClipboardOnly", "UIAFirst", "UIAOnly"])
         self.cb_capture_method.setCurrentIndex(
             ["clipboardfirst", "clipboardonly", "uiafirst", "uiaonly"].index(
@@ -269,6 +273,7 @@ class SettingsDialog(QDialog):
         gc_lay.addWidget(self.cb_capture_method)
 
         self.cb_clipboard_restore = QCheckBox("Restore clipboard after capture")
+        self.cb_clipboard_restore.setAccessibleName("restore clipboard checkbox")
         self.cb_clipboard_restore.setChecked(self.config["reading_bar_enabled"] is not None and self.config["reading_bar_enabled"])
         # NOTE: reading_bar_enabled maps loosely; we'll wire real logic later
         gc_lay.addWidget(self.cb_clipboard_restore)
@@ -280,6 +285,7 @@ class SettingsDialog(QDialog):
         gv_lay = QVBoxLayout(g_voice)
 
         self.cb_tts_engine = _styled_combo()
+        self.cb_tts_engine.setAccessibleName("TTS engine combo")
         self.cb_tts_engine.addItems(["SAPI (offline)", "Piper (local)", "Edge (online)"])
         self.cb_tts_engine.setCurrentIndex(
             ["SAPI (offline)", "Piper (local)", "Edge (online)"].index(
@@ -289,13 +295,13 @@ class SettingsDialog(QDialog):
         gv_lay.addWidget(QLabel("Speech engine"))
         gv_lay.addWidget(self.cb_tts_engine)
 
-        self.sb_volume = QSlider(Qt.Horizontal)
+        self.sb_volume.setAccessibleName("volume slider")
         self.sb_volume.setRange(0, 100)
         self.sb_volume.setValue(self.config.get("volume", 100))
         gv_lay.addWidget(QLabel("Volume"))
         gv_lay.addWidget(self.sb_volume)
 
-        self.sb_speed = QSlider(Qt.Horizontal)
+        self.sb_speed.setAccessibleName("speed slider")
         self.sb_speed.setRange(50, 300)
         self.sb_speed.setValue(self.config.get("speed", 100))
         gv_lay.addWidget(QLabel("Speed (%)"))
@@ -308,6 +314,7 @@ class SettingsDialog(QDialog):
         g_bar_lay = QVBoxLayout(g_bar)
 
         self.cb_reading_bar = QCheckBox("Show reading bar at the top of the screen while reading")
+        self.cb_reading_bar.setAccessibleName("reading bar enabled checkbox")
         self.cb_reading_bar.setChecked(self.config["reading_bar_enabled"])
         self.cb_reading_bar.toggled.connect(self.reading_bar_toggled.emit)
         g_bar_lay.addWidget(self.cb_reading_bar)
@@ -319,21 +326,25 @@ class SettingsDialog(QDialog):
         g_autom_lay = QVBoxLayout(g_autom)
 
         self.cb_auto_read = QCheckBox("Auto-read selected text on mouse release")
+        self.cb_auto_read.setAccessibleName("auto read checkbox")
         self.cb_auto_read.setChecked(self.config["auto_read_selection"])
         self.cb_auto_read.toggled.connect(self.auto_read_toggled.emit)
         g_autom_lay.addWidget(self.cb_auto_read)
 
         self.cb_run_bg = QCheckBox("Run in background (keep hotkeys active when closed)")
+        self.cb_run_bg.setAccessibleName("run in background checkbox")
         self.cb_run_bg.setChecked(self.config["run_in_background"])
         self.cb_run_bg.toggled.connect(self.run_in_background_toggled.emit)
         g_autom_lay.addWidget(self.cb_run_bg)
 
         self.cb_start_windows = QCheckBox("Start with Windows")
+        self.cb_start_windows.setAccessibleName("start with windows checkbox")
         self.cb_start_windows.setChecked(self.config["start_with_windows"])
         self.cb_start_windows.toggled.connect(self.start_with_windows_toggled.emit)
         g_autom_lay.addWidget(self.cb_start_windows)
 
         self.cb_minimize_tray = QCheckBox("Minimize to tray")
+        self.cb_minimize_tray.setAccessibleName("minimize to tray checkbox")
         self.cb_minimize_tray.setChecked(self.config["minimize_to_tray"])
         self.cb_minimize_tray.toggled.connect(self.minimize_to_tray_toggled.emit)
         g_autom_lay.addWidget(self.cb_minimize_tray)
@@ -353,6 +364,7 @@ class SettingsDialog(QDialog):
         g_p_lay = QVBoxLayout(g_privacy)
 
         self.cb_history_enabled = QCheckBox("Keep local read history")
+        self.cb_history_enabled.setAccessibleName("keep history checkbox")
         self.cb_history_enabled.setChecked(self.config.get("history_enabled", False))
         self.cb_history_enabled.toggled.connect(
             lambda: self.show_activity_toggled.emit(
@@ -361,7 +373,7 @@ class SettingsDialog(QDialog):
         )
         g_p_lay.addWidget(self.cb_history_enabled)
 
-        self.sb_retention = QSlider(Qt.Horizontal)
+        self.sb_retention.setAccessibleName("history retention slider")
         self.sb_retention.setRange(1, 365)
         self.sb_retention.setValue(self.config.get("history_retention_days", 30))
         self.sb_retention.valueChanged.connect(
@@ -371,6 +383,7 @@ class SettingsDialog(QDialog):
         g_p_lay.addWidget(self.sb_retention)
 
         self.cb_show_activity = QCheckBox("Show activity panel")
+        self.cb_show_activity.setAccessibleName("show activity checkbox")
         self.cb_show_activity.setChecked(self.config.get("show_activity", False))
         self.cb_show_activity.toggled.connect(self.show_activity_toggled.emit)
         g_p_lay.addWidget(self.cb_show_activity)

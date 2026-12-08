@@ -34,6 +34,7 @@ public partial class App : System.Windows.Application
     private StartupService? _startup;
     private AutoReadService? _autoRead;
     private TrayIcon? _trayIcon;
+    private OnboardingService? _onboarding;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -48,6 +49,7 @@ public partial class App : System.Windows.Application
             Path.Combine(AppContext.BaseDirectory, "config", "settings.json"));
 
         var config = _config.Load();
+        _onboarding = new OnboardingService(config);
         var startHidden = StartupArguments.ShouldStartHidden(e.Args);
         _startup = new StartupService(new RegistryAccessor());
         _startup.SetStartWithWindows(config.StartWithWindows, config.RunInBackground);
@@ -342,6 +344,29 @@ public partial class App : System.Windows.Application
     {
         if (_window is null)
         {
+            return;
+        }
+
+        // Show onboarding on the first visible window only;
+        // a hidden startup never forces the window open.
+        _onboarding?.Complete();
+
+        if (_onboarding is not null && _onboarding.ShouldShow)
+        {
+            // Present the onboarding card modally over the main window.
+            var onboardingView = new OnboardingWindow();
+            onboardingView.Owner = _window;
+            if (onboardingView.ShowDialog() == true)
+            {
+                // "Got it" was pressed — flag is saved by OnboardingWindow.
+            }
+            // After onboarding, show and activate the main window.
+            if (_window.WindowState == WindowState.Minimized)
+            {
+                _window.WindowState = WindowState.Normal;
+            }
+            _window.Show();
+            _window.Activate();
             return;
         }
 

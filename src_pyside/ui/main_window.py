@@ -114,10 +114,12 @@ class HomeView(QWidget):
         top.setSpacing(4)
 
         self.greeting = QLabel("Ready to listen?")
+        self.greeting.setAccessibleName("greeting")
         self.greeting.setStyleSheet("font-size: 24px; font-weight: SemiBold;")
         top.addWidget(self.greeting)
 
         self.status = QLabel("Select text and press Read")
+        self.status.setAccessibleName("status")
         self.status.setStyleSheet("font-size: 13px; color: " + MUTED)
         top.addWidget(self.status)
 
@@ -127,6 +129,7 @@ class HomeView(QWidget):
         self.text_area = QLabel(
             "Select text on any screen, or paste it below, then press **Read**."
         )
+        self.text_area.setAccessibleName("text area")
         self.text_area.setWordWrap(True)
         self.text_area.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.text_area.setStyleSheet(
@@ -148,21 +151,23 @@ class HomeView(QWidget):
         gv.setSpacing(6)
 
         self.engine_cb = QComboBox()
+        self.engine_cb.setAccessibleName("speech engine")
         self.engine_cb.addItems(["SAPI (offline)", "Piper (local)", "Edge (online)"])
         gv.addWidget(QLabel("Speech engine"))
         gv.addWidget(self.engine_cb)
 
         self.voice_cb = QComboBox()
+        self.voice_cb.setAccessibleName("voice")
         gv.addWidget(QLabel("Voice"))
         gv.addWidget(self.voice_cb)
 
-        self.speed_slider = QSlider(Qt.Horizontal)
+        self.speed_slider.setAccessibleName("speed slider")
         self.speed_slider.setRange(50, 300)
         self.speed_slider.setValue(100)
         gv.addWidget(QLabel("Speed"))
         gv.addWidget(self.speed_slider)
 
-        self.volume_slider = QSlider(Qt.Horizontal)
+        self.volume_slider.setAccessibleName("volume slider")
         self.volume_slider.setRange(0, 100)
         self.volume_slider.setValue(100)
         gv.addWidget(QLabel("Volume"))
@@ -176,10 +181,12 @@ class HomeView(QWidget):
         gc.setSpacing(4)
 
         self.capture_uia = QPushButton("UI Automation")
+        self.capture_uia.setAccessibleName("UI Automation capture button")
         self.capture_uia.clicked.connect(self._capture_uia)
         gc.addWidget(self.capture_uia)
 
         self.capture_clipboard = QPushButton("Clipboard (Ctrl+C)")
+        self.capture_clipboard.setAccessibleName("Clipboard capture button")
         self.capture_clipboard.clicked.connect(self._capture_clipboard)
         gc.addWidget(self.capture_clipboard)
 
@@ -190,6 +197,7 @@ class HomeView(QWidget):
         ga = QVBoxLayout(g_act)
         ga.setSpacing(2)
         self.activity_label = QLabel("No activity yet.")
+        self.activity_label.setAccessibleName("activity summary")
         ga.addWidget(self.activity_label)
         lay.addWidget(g_act)
 
