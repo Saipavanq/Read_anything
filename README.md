@@ -1,105 +1,152 @@
 # Read Aloud — selected-text speech assistant
 
-A small **Windows desktop application with a visible window**, similar in idea to **CopySpeech**, that reads text you have selected in any application. It starts fully offline and can optionally use local LLM models and local speech recognition.
+Modernize the Read Aloud app's UI/UX: Tkinter → PySide6 MVP and WPF redesign with calm Read/Stop/gear shell, Activity tab, onboarding/toasts/friendly errors, Basic/Advanced settings, subtler glowing reading bar.
 
-## Quick start
+---
 
-1. Double-click **`dist\ReadAloud\ReadAloud.exe`** (standalone Windows app). A **Read Aloud** window opens on your desktop. Alternatively, `run.bat` launches the same app from the Python environment.
-2. Select text anywhere (browser, Word, PDF, etc.).
-3. Press **`Ctrl+Alt+R`**, or click **Read selected text** in the window — the text is read aloud.
+## 🏷️ Tagline
 
-The window has buttons for reading, voice commands and stop, plus engine/mode/volume controls and an activity log. **Hide to tray** removes the window but keeps hotkeys working; the tray icon can restore it. Closing the window hides the app to the tray when **Run in background** is enabled (the default); use **tray → Quit** to exit.
+> **Read Aloud** — hear any selected text, with a calm interface, friendly errors, and two implementations: a C# WPF full-feature app and a Python PySide6 MVP port.
 
-> CopySpeech uses `Win+Shift+A` (and a double `Ctrl+C` trigger). This app uses **`Ctrl+Alt+R`** as you requested. All hotkeys are editable in Settings.
+---
 
-Other hotkeys:
+## 📦 Feature Table
 
-| Hotkey | Action |
+| Feature | C# WPF | PySide6 MVP |
+|---|---|---|
+| Visible window with Read/Stop/gear header | ✅ | ✅ |
+| Activity tab with read history | ✅ | ✅ |
+| Friendly error messages (catalogue) | ✅ | ✅ |
+| Non-focusing toast notifications | ✅ | ✅ |
+| First-run onboarding (first visible window) | ✅ | ✅ |
+| Basic + Advanced settings tabs | ✅ | ✅ |
+| Subtle glowing reading bar | ✅ | ✅ (planned) |
+| Tray residency + hotkeys | ✅ | ✅ |
+| Speech engines: SAPI, Piper, Edge | ✅ | ✅ (SAPI + Edge) |
+| Local LLM modes (summarize/simplify/translate) | ✅ | ❌ |
+| Voice library | ✅ | ❌ |
+| Voice commands (faster-whisper) | ✅ | ✅ (basic parsing) |
+| Read history | ✅ | ❌ |
+| Config: `%APPDATA%\Read Aloud\settings.json` | ✅ | `config/settings.json` |
+| Onboarding key: `onboarding_completed` | ✅ (default false) | ✅ (default false) |
+
+---
+
+## 🚀 Quick Start
+
+### C# WPF (full feature set)
+
+```bat
+:: Launch from repo root
+run.bat
+:: Or double-click the standalone exe:
+dist\ReadAloud\ReadAloud.exe
+```
+
+1. The **Read Aloud** window opens on your desktop.
+2. Select text in any application (browser, Word, PDF, etc.).
+3. Press **`Ctrl+Alt+R`**, or click **Read** in the window.
+4. The selected text is read aloud with the glowing reading bar at the top of the screen.
+5. Press **`Ctrl+Alt+X`** to stop at any time.
+6. Hide to tray: `⊞ Win + H` or click the **Minimize to tray** button.
+7. Restore from tray: click the tray icon → **Show**.
+8. Exit fully: tray → **Quit**.
+
+### PySide6 MVP (feature subset — no Piper, no history, no voice library)
+
+```bat
+:: Launch from repo root
+run-pyside.bat
+:: Or: python -m src_pyside.main  (QT_QPA_PLATFORM=offscreen for CI)
+```
+
+1. The **Read Aloud** window opens on your desktop.
+2. Select text in any application.
+3. Press **`Ctrl+Alt+R`**, or click **Read** in the window.
+4. The selected text is read aloud.
+5. Press **`Ctrl+Alt+X`** to stop.
+6. Hide to tray: click the **Hide** button (or close button with "Run in background" enabled).
+7. Restore from tray: click the tray icon.
+8. Exit fully: tray → **Quit**.
+
+> **Note:** The PySide6 MVP carries the Python feature set only (no Piper TTS, no history, no voice library, no floating reading bar). For the full feature set, use the C# WPF app.
+
+---
+
+## ⌨️ Keyboard Map
+
+| Key | Action |
 |---|---|
-| `Ctrl+Alt+R` | Read the current selection aloud |
-| `Ctrl+Alt+V` | Voice command (push-to-talk) — editable in Settings |
-| `Ctrl+Alt+X` | Stop speaking immediately |
+| **`Ctrl+Alt+R`** | Read selected text aloud (global hotkey) |
+| **`Ctrl+Alt+V`** | Voice command mode (push-to-talk) |
+| **`Ctrl+Alt+X`** | Stop speaking immediately |
+| **`⊞ Win + H`** / **Minimize to tray** | Hide window to tray (keeps hotkeys active) |
+| **Tray → Show** | Restore the main window from tray |
+| **Tray → Quit** | Exit the application completely |
 
-A new read interrupts the current one.
+> In **Settings**, all hotkeys are editable. Voice command hotkey is `Ctrl+Alt+V` by default.
 
-## Reading bar
+---
 
-As soon as a read is requested, a small floating bar slides in at the top centre of the screen with a pulsing glow — first showing `PROCESSING…` while the text is prepared, then the sentence currently being spoken and overall progress. It disappears automatically when the read finishes or is stopped. Turn it off in **Settings → Playback and reading bar**.
+## 🛠️ Troubleshooting
 
-## Voice commands
+| Symptom | Likely Cause | Fix |
+|---|---|---|
+| **Nothing happens on the hotkey** | Another app is using the same key combination | Change the hotkey in **Settings → Hotkeys**. Check `logs/app.log`. |
+| **"No text selected"** | No text is currently selected, or the capture method can't access it | Select text first, or switch capture method to **clipboard** in Settings (some PDF viewers don't expose UI Automation). |
+| **LLM mode not applied** | Local LLM server is not running | Start **LM Studio** (default `http://localhost:1234/v1`) and click **Detect local LLM** in Settings. |
+| **Voice command fails** | Microphone not available, or Whisper model is still loading | Confirm a microphone is available; the first run loads the model and can take a few seconds. |
+| **Online voice fails** | Network failure or edge-tts endpoint unavailable | The app automatically falls back to the offline Windows voice (SAPI). |
+| **Reading bar not appearing** | Reading bar is disabled in Settings | Enable **Show reading bar** in **Settings → Voice and playback**. |
+| **App minimizes to tray and won't open** | "Start with Windows" + "Minimize to tray" enabled, and window was hidden on minimize | Right-click the tray icon → **Show** to restore. |
+| **Settings changes not saving** | Using `run-pyside.bat` without write permissions to `config/settings.json` | Run from `src_pyside\` directory, or run `run.bat` (C# WPF) which writes to `%APPDATA%`. |
+| **Hotkey conflicts** | System-level hotkey conflict (e.g., some gaming apps, remote desktop) | Change to a different combination in Settings; avoid `Ctrl+Shift` combinations if they conflict with other apps. |
 
-Press the voice hotkey, then say one of:
+### Log Files
 
-- **"read this"** — read the selection verbatim
-- **"summarize"** — summarize it with the local LLM
-- **"simplify"** — rewrite it plainly
-- **"translate"** — translate it (target language in Settings)
-- **"stop"** — stop speaking
+- **C# WPF:** `%APPDATA%\Read Aloud\logs\app.log`
+- **PySide6:** `src_pyside/logs/app.log` (or beside the exe when packaged)
 
-Transcription runs locally with the cached `Systran/faster-whisper-base` model found in `C:\Users\malla\voicebox models`. No audio is uploaded.
+Every read request is tagged with a `request_id`. Use it to correlate capture, LLM processing, speech, and failure lines.
 
-## Speech engines
+### Common Error Messages
 
-- **Offline Windows voice** (default): Microsoft David / Zira via SAPI. No internet.
-- **Online natural voice**: `edge-tts` via Microsoft Edge speech endpoints. Better quality; the selected text is sent online. Falls back to the offline voice if the network fails.
+| Error Key | Meaning | When Shown |
+|---|---|---|
+| `err_capture_failed` | Could not capture selected text via UIA or clipboard | Check the capture method in Settings; try **ClipboardOnly**. |
+| `err_llm_unavailable` | No local LLM server running, falling back to verbatim read | Start LM Studio or Ollama, or leave mode on **Verbatim**. |
+| `err_voice_not_available` | Requested voice model not found | Select a different voice in Settings, or use the default SAPI voice. |
+| `err_onboarding_skipped` | Onboarding was already completed on a previous run | This is informational — onboarding only appears on first run. |
 
-Switch in the tray menu **Speech engine**, or in **Settings**.
+---
 
-## Local LLM (optional)
+## 📦 Files & Locations
 
-The app can process text before speaking it. It talks to an OpenAI-compatible local API:
+| Path | Description |
+|---|---|
+| `src-cs/ReadAloud/` | C# WPF source code |
+| `src-pyside/` | Python PySide6 source code |
+| `dist\ReadAloud\ReadAloud.exe` | Standalone Windows app (C# WPF) |
+| `dist-pyside/ReadAloud/` | Planned PySide6 packaged app |
+| `config/settings.json` | C# WPF config (app data) |
+| `src_payload/config/settings.json` | PySide6 config |
+| `%APPDATA%\Read Aloud\logs\app.log` | C# WPF diagnostics |
+| `src_pyside/logs/app.log` | PySide6 diagnostics |
+| `build.bat` | Rebuilds C# WPF standalone exe |
+| `build-pyside.bat` | (Planned) PySide6 packaging script |
+| `PLAN.md` | Approved plan and report |
+| `docs/superpowers/plans/2026-12-07-csharp-ui-redesign.md` | C# UI redesign plan |
+| `docs/superpowers/plans/2026-12-07-pyside6-app.md` | PySide6 plan |
+| `docs/superpowers/plans/2026-12-07-docs-demo-accessibility.md` | Docs/demo/accessibility plan |
 
-- **LM Studio**: enable its local server (default `http://localhost:1234/v1`) and load a model.
-- **Ollama**: if installed, `http://localhost:11434/v1` is detected too.
+---
 
-Steps:
+## 🐛 Reporting Issues
 
-1. Tray → **Settings** → tick **Use local LLM**.
-2. Click **Detect local LLM** to fill the base URL and model automatically.
-3. Choose a **Reading mode** in the tray menu or Settings: summarize / simplify / translate / custom.
-4. Leave mode on **Verbatim** to skip the LLM entirely.
+- Use the GitHub Issues tab for bug reports and feature requests.
+- Include the `request_id` from the log file when reporting a read failure.
+- Specify which implementation (C# WPF or PySide6) and the platform/OS version.
 
-If no server is running, the app reads verbatim and shows a notification.
+---
 
-## Settings
-
-Click **Settings…** in the window (or the tray menu) to change hotkeys, voices, rate, volume, capture method, LLM endpoint/model/mode, and voice-command timing. Settings are saved to `config/settings.json`.
-
-Selection capture order: UI Automation first (does not touch the clipboard), then a `Ctrl+C` fallback that restores your original clipboard contents.
-
-## Troubleshooting
-
-- **Nothing happens on the hotkey:** make sure another app is not using the same combination; change it in Settings. Check `logs/app.log`.
-- **"No text selected":** highlight text first, or switch capture method to `clipboard` in Settings (some PDF viewers do not expose UI Automation).
-- **LLM mode not applied:** start LM Studio's local server and click **Detect local LLM** in Settings.
-- **Voice command fails:** confirm a microphone is available; the first run loads the Whisper model and can take a few seconds.
-- **Online voice fails:** the app falls back to the offline Windows voice.
-
-## Diagnostics
-
-Every read request is tagged with a short `request_id` in `logs/app.log`, for example:
-
-```
-2026-11-21 18:51:57,123 INFO     [read-worker] request_id=9f3a2c10 start mode=default
-2026-11-21 18:51:58,010 INFO     [read-worker] request_id=9f3a2c10 completed in 887ms chars=412 mode=verbatim
-```
-
-Use the ID to correlate the log lines belonging to one request, including capture, LLM processing, speech and failures. The activity panel shows user-facing status messages with timestamps, but does not include request IDs.
-
-## Files
-
-- `dist\ReadAloud\ReadAloud.exe` — standalone Windows application
-- `PLAN.md` — approved plan and report
-- `src/` — application modules
-- `config/settings.json` — created on first Settings save (when using `run.bat`)
-- `logs/app.log` — diagnostics
-- `requirements.txt` / `.venv` — Python environment
-- `build.bat` — rebuilds the standalone `.exe` into `dist\ReadAloud`
-
-When running the packaged `.exe`, its settings and log are created beside it in `dist\ReadAloud\config` and `dist\ReadAloud\logs`.
-
-Run tests with:
-
-```
-.venv\Scripts\python.exe -m unittest discover -s tests
-```
+*Built with ❤️ for accessible, low-vision reading support.*
