@@ -82,6 +82,7 @@ class SettingsDialog(QDialog):
         self,
         config: dict | None = None,
         parent: QWidget | None = None,
+        voice_service: object | None = None,
     ) -> None:
         super().__init__(parent=parent)
         self.setWindowTitle("Read Aloud — Settings")
@@ -163,6 +164,9 @@ class SettingsDialog(QDialog):
         self.config = dict(default)
         if config:
             self.config.update(config)
+
+        # VoiceStudio service reference (set by main.py)
+        self._voice_service = voice_service
 
         # -----------------------------------------------------------------
         # Layout: button bar + tab widget
@@ -307,6 +311,31 @@ class SettingsDialog(QDialog):
         gv_lay.addWidget(QLabel("Speed (%)"))
         gv_lay.addWidget(self.sb_speed)
 
+        # VoiceStudio operations
+        g_vs = QGroupBox("VoiceStudio")
+        g_vs_lay = QVBoxLayout(g_vs)
+        self.btn_list_voices = QPushButton("List Saved Voices")
+        self.btn_list_voices.setAccessibleName("list voices button")
+        self.btn_list_voices.clicked.connect(self._on_list_voices)
+        g_vs_lay.addWidget(self.btn_list_voices)
+
+        self.btn_clone_voice = QPushButton("Clone Voice from Audio...")
+        self.btn_clone_voice.setAccessibleName("clone voice button")
+        self.btn_clone_voice.clicked.connect(self._on_clone_voice)
+        g_vs_lay.addWidget(self.btn_clone_voice)
+
+        self.btn_design_voice = QPushButton("Design Voice from Text...")
+        self.btn_design_voice.setAccessibleName("design voice button")
+        self.btn_design_voice.clicked.connect(self._on_design_voice)
+        g_vs_lay.addWidget(self.btn_design_voice)
+
+        self.btn_generate = QPushButton("Generate Speech with Selected Voice")
+        self.btn_generate.setAccessibleName("generate speech button")
+        self.btn_generate.clicked.connect(self._on_generate_speech)
+        g_vs_lay.addWidget(self.btn_generate)
+
+        lay.addWidget(g_vs)
+
         lay.addWidget(g_voice)
 
         # Reading bar
@@ -421,6 +450,89 @@ class SettingsDialog(QDialog):
         lay.addWidget(g_start)
 
     # ---- Slots ----
+
+    # ---- VoiceStudio operation slots ----
+
+    def _on_list_voices(self) -> None:
+        """List saved voices from VoiceStudio MCP server."""
+        if not self._voice_service:
+            QMessageBox.information(self, "VoiceStudio", "VoiceStudio service not available.")
+            return
+        voices = self._voice_service.list_voices()
+        msg = "VoiceStudio saved voices:\n\n" + "\n".join(voices) if voices else "No saved voices (MCP server unavailable or empty).\nUsing SAPI/edge-tts as fallback."
+        QMessageBox.information(self, "VoiceStudio – List Voices", msg)
+        log.info("VoiceStudio voices listed: %d", len(voices) if voices else 0)
+
+    def _on_clone_voice(self) -> None:
+        """Open a simple input dialog to clone a new voice from reference audio."""
+        if not self._voice_service:
+            QMessageBox.warning(self, "VoiceStudio", "VoiceStudio service not available.")
+            return
+        text, ok = self._input_dialog("Clone Voice Name", "Enter a name for the new voice:")
+        if ok and text:
+            profile_id = self._voice_service.clone_voice(
+                name=text,
+                ref_text="",
+                instruct="",
+                language="Auto",
+            )
+            if profile_id:
+                QMessageBox.information(self, "VoiceStudio – Clone Voice", f"Voice cloned: {profile_id}")
+                log.info("Voice cloned: %s", profile_id)
+            else:
+                QMessageBox.warning(self, "VoiceStudio – Clone Failed", "Voice clone failed – MCP server unavailable")
+                log.warning("Voice clone failed – MCP server unavailable")
+
+    def _on_design_voice(self) -> None:
+        """Open a simple input dialog to design a voice from a text description."""
+        if not self._voice_service:
+            QMessageBox.warning(self, "VoiceStudio", "VoiceStudio service not available.")
+            return
+        text, ok = self._input_dialog("Design Voice Description", "Enter a description for the new voice (e.g. ' warm, calm, male'):")
+        if ok and text:
+            profile_id = self._voice_service.design_voice(
+                name=text.split()[0] if text.split() else "Custom",
+                description=text,
+                language="Auto",
+            )
+            if profile_id:
+                QMessageBox.information(self, "VoiceStudio – Design Voice", f"Voice designed: {profile_id}")
+                log.info("Voice designed: %s", profile_id)
+            else:
+                QMessageBox.warning(self, "VoiceStudio – Design Failed", "Voice design failed – MCP server unavailable")
+                log.warning("Voice design failed – MCP server unavailable")
+
+    def _on_generate_speech(self) -> None:
+        """Generate speech from default text using the selected VoiceStudio voice."""
+        if not self._voice_service:
+            QMessageBox.warning(self, "VoiceStudio", "VoiceStudio service not available.")
+            return
+        text = "Hello world – Read Aloud VoiceStudio demo."
+        profile_id = self._voice_service.profile_id or ""
+        success = self._voice_service.generate_speech(
+            text=text,
+            profile_id=profile_id,
+            speed=1.0,
+            steps=16,
+            format="wav",
+            paragraph_gap_ms=0,
+            trim_engine_silence=False,
+        )
+        if success:
+            QMessageBox.information(self, "VoiceStudio – Generate Speech", f"Speech generation started with VoiceStudio voice (profile={profile_id})")
+            log.info("Speech generation started with VoiceStudio voice (profile=%s)", profile_id)
+        else:
+            QMessageBox.warning(self, "VoiceStudio – Generate Failed", "VoiceStudio generation failed – falling back to SAPI/edge-tts")
+            log.warning("VoiceStudio generation failed – falling back to SAPI/edge-tts")
+
+    def _input_dialog(self, title: str, label: str) -> tuple[str, bool]:
+        """Simple input dialog using QInputDialog."""
+        from PySide6.QtWidgets import QInputDialog
+        ok = False
+        user_text, ok_button = QInputDialog.getText(None, title, label)
+        if ok_button and user_text:
+            return user_text, True
+        return "", False
 
     def _on_save(self) -> None:
         # Persist config back (in a real app this would write to file)

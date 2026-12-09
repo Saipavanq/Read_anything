@@ -13,7 +13,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QStringListModel
 from PySide6.QtWidgets import QApplication
 
 from src_pyside.services.hotkeys import validate_hotkeys
@@ -21,6 +21,7 @@ from src_pyside.services.selection import capture_selected_text
 from src_pyside.services.tts import TtsEngine
 from src_pyside.services.voice import VoiceCommandListener
 from src_pyside.services.tray import TrayService
+from src_pyside.services.voicestudio import VoiceStudioService
 from src_pyside.ui.main_window import MainWindow, HomeView
 from src_pyside.ui.activity import ActivityWidget
 from src_pyside.ui.settings import SettingsDialog
@@ -69,6 +70,13 @@ def main(argv: list[str] | None = None) -> int:
     tray = TrayService(_show_window, _hide_window, lambda: None)
 
     # -----------------------------------------------------------------
+    # VoiceStudio service – voice cloning, design, and speech generation
+    # -----------------------------------------------------------------
+    vs = VoiceStudioService()
+    # Load saved voices on startup (MCP or empty fallback)
+    vs.list_voices()
+
+    # -----------------------------------------------------------------
     # Main window
     # -----------------------------------------------------------------
     window = QApplication.activeWindow()
@@ -82,6 +90,11 @@ def main(argv: list[str] | None = None) -> int:
         home.set_stop_handler(lambda: log.info("Stop requested from HomeView"))
         home.set_voice_engine("SAPI (offline)")
         home.set_voice("")
+
+        # Wire VoiceStudio into the home view
+        home.set_voice_engine_callback(vs.list_voices)
+        # Pass the VoiceStudio service so HomeView can clone/design/generate
+        home.set_voice_service(vs)
 
         # Set up the central main window
         from src_pyside.ui.main_window import MainWindow as MW
@@ -109,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
 
         # Wire the settings action into the main window
         # The main window has a SettingsButton (gear) that opens this dialog.
-        settings_dlg = SettingsDialog()
+        settings_dlg = SettingsDialog(voice_service=vs)
         # Connect the gear button's click to open settings
         # We'll find it by finding the ReadAloud main window and its children
         # For now, connect via a direct reference stored on the mw:
